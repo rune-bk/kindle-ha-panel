@@ -1,0 +1,12 @@
+# never commit secrets / local state
+.ha_token
+.ha_env
+*.ics
+*.token
+secrets*
+.env
+venv/
+__pycache__/
+*.pyc
+# local screenshots / scratch
+*.local.*

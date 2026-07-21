@@ -1,0 +1,120 @@
+# Jailbroken Kindle → Home Assistant e-ink panel
+
+Turn a cheap, jailbroken **Kindle Oasis** into a wall/desk **Home Assistant dashboard** —
+weather + 5-day forecast, tappable controls, a sensor tile, an optional calendar and live
+sensor graphs — fully touch-interactive, on e-ink, sipping battery. Plus a **quick-jump**
+that bounces you between your book, a terminal, and an SSH session on your homelab with a
+single tap in the library.
+
+This repo is the field notes: **how we jailbroke it, what we learned about the Kindle's
+internals, and how we built the panel** — including all the quirks that cost hours
+(the `fbink` image gotcha, `dbclient` vs `ssh`, busybox arithmetic, framework-pause for
+touch, the crash that froze the device, RTC-wake sleep, and more).
+
+> ℹ️ **This is a generic, non-functional template.** The only live integration is
+> **weather (yr/met.no)**; the light/sensor tiles are **placeholder examples** — swap the
+> entity IDs in [`ha-panel.sh`](scripts/kindle/ha-panel.sh)'s CONFIG block for your own.
+> Nothing here contains real tokens, keys, IPs, or entity/device names. The techniques are
+> the point — bring your own Home Assistant setup.
+
+---
+
+## What it looks like
+
+```
+┌───────────────────────────────────────────────────────────┐
+│ HOME              Kindle 86%          10:19          EXIT  │
+├───────────────────────────────────────────────────────────┤
+│ WEATHER                                                    │
+│ 14.6°C   ⛅  partlycloudy                                   │
+│              54% RH · wind 6 km/h                          │
+│  Mon     Tue     Wed     Thu     Fri                       │
+│  ⛅      ☀       ⛅      🌧      ⛅      (5-day forecast, yr) │
+│  23/14   25/8    24/14   21/13   23/12                     │
+├───────────────────────────────────────────────────────────┤
+│ SENSOR (example)   21.4                                    │
+├───────────────────────────────────────────────────────────┤
+│ LIGHTS (example)  [Room 1 ●] [Room 2 ○] [Room 3 ●]         │
+├───────────────────────────────────────────────────────────┤
+│ CALENDAR (optional)  Mon | Tue | Wed | Thu | Fri          │
+└───────────────────────────────────────────────────────────┘
+
+     ▲ everything but WEATHER is a placeholder — bring your own entities
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Kindle["Kindle Oasis (jailbroken)"]
+        panel["ha-panel.sh<br/>fbink draw + touch loop"]
+        grab["grab.lua<br/>EVIOCGRAB touchscreen"]
+        panel <--> grab
+    end
+    subgraph Homelab["Homelab (Docker)"]
+        ha["Home Assistant"]
+        cal["cal-helper<br/>:8899 calendar"]
+        graph["graph-svc<br/>:8900 matplotlib PNG"]
+    end
+    gcal["Google Calendar<br/>(secret iCal URL)"]
+
+    panel -- "REST /api (token)" --> ha
+    panel -- "GET plain-text" --> cal
+    panel -- "GET graph.png" --> graph
+    cal -- "fetch .ics" --> gcal
+    graph -- "REST history + forecast" --> ha
+```
+
+## Read in order
+
+| # | Guide | What's in it |
+|---|-------|--------------|
+| 1 | [Jailbreak](docs/01-jailbreak.md) | Getting root: hotfix, KUAL, scriptlets |
+| 2 | [SSH client & server](docs/02-ssh-setup.md) | usbnetlite, dropbear, the `dbclient` vs `ssh` key trap |
+| 3 | [System internals](docs/03-system-internals.md) | lipc, mounts, the framework, fbink, input devices |
+| 4 | [The HA panel](docs/04-ha-panel.md) | Drawing on e-ink, touch, framework-pause, the 3 run modes |
+| 5 | [Homelab backend](docs/05-homelab-services.md) | Calendar + graph microservices in Docker |
+| 6 | [Gotchas & lessons](docs/06-gotchas.md) | Every quirk that cost us time — read this one |
+| 7 | [Quick-jump](docs/07-quick-jump.md) | One-tap library ⇄ terminal ⇄ homelab, and the foreground-launch lesson |
+
+## Quick start (once jailbroken + SSH works)
+
+```sh
+# 1. put your token + HA url on the Kindle
+echo 'HA_URL=http://homelab:8123' > /mnt/us/.ha_env   # (see config.example.sh)
+echo '<HA_LONG_LIVED_TOKEN>' > /mnt/us/.ha_token && chmod 600 /mnt/us/.ha_token
+# 2. copy scripts to /mnt/us and edit the entity IDs at the top of ha-panel.sh
+# 3. run it
+sh /mnt/us/ha-panel.sh          # interactive
+sh /mnt/us/ha-panel.sh kiosk    # low-power, wake-to-touch
+```
+
+## Hardware / software
+
+- **Kindle Oasis 3 (10th gen)**, firmware 5.18.2 (KPP)
+- Jailbreak via [KindleModding](https://kindlemodding.org/) (hotfix + KUAL)
+- `fbink`, `luajit`, fonts from **KOReader**
+- A **homelab** running Docker (we co-located with Home Assistant)
+
+## 📚 Authoritative references (start here, not here)
+
+This repo is *field notes*. For anything about **your** device, the source of truth is
+**[KindleModding](https://kindlemodding.org/)**:
+
+- **[Jailbreaking (find your jailbreak)](https://kindlemodding.org/jailbreaking/)** — the oracle
+- **[Kindle models](https://kindlemodding.org/kindle-models.html)** — identify your device first
+- **[Set up a hotfix](https://kindlemodding.org/jailbreaking/post-jailbreak/setting-up-a-hotfix/)** — make it persist
+- **[Scriptlets](https://kindlemodding.org/kindle-dev/scriptlets.html)** — run `.sh` from the library
+- **[Awesome window manager](https://kindlemodding.org/kindle-dev/awesome-window-manager/)** — the *proper* way to draw fullscreen
+- **[Kindle SDK / toolchain](https://kindlemodding.org/kindle-dev/kindle-sdk.html)** — compile native helpers
+- [FBInk](https://github.com/NiLuJe/FBInk) · [KOReader](https://github.com/koreader/koreader) · [Dropbear](https://matt.ucc.asn.au/dropbear/dropbear.html)
+
+## Credits
+
+Built with the excellent work of [KindleModding](https://kindlemodding.org/),
+[NiLuJe's FBInk](https://github.com/NiLuJe/FBInk), [KOReader](https://github.com/koreader/koreader),
+and [Dropbear](https://matt.ucc.asn.au/dropbear/dropbear.html).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
