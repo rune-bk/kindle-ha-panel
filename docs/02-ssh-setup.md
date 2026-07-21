@@ -29,9 +29,15 @@ Key facts we learned:
   SSH is unaffected.
 - **Key login:** put your **public** key in
   `/mnt/us/usbnetlite/etc/dropbear/authorized_keys`. Password login also works if enabled.
-- The WiFi IP is **DHCP** — it can change on reboot. If SSH suddenly can't reach the
-  Kindle but the Kindle can still reach the internet, **the IP changed** (check with
-  `ifconfig wlan0`). This bit us repeatedly.
+- **Dropbear does not auto-start after a reboot or a long sleep** — this is the usual
+  reason SSH "stops working", *not* an IP change. Toggle usbnet back on (KUAL →
+  *USBNetLite → Toggle*, the `;usbnetwork` search command, or
+  `sh /mnt/us/extensions/usbnetlite/bin/usbnetlite.sh toggle_usbnet`) to bring the
+  server back up. Running the HA panel keeps the device awake (`preventScreenSaver`),
+  which also keeps WiFi/SSH alive; an idle device drops WiFi within minutes.
+- The WiFi IP is DHCP but in practice it's **sticky** (a reservation on your router makes
+  it permanent). If you truly can't reach the Kindle even after restarting Dropbear —
+  and it can still reach the internet — then check the IP with `ifconfig wlan0`.
 
 ## Client: dbclient (shell *out* to your homelab)
 

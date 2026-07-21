@@ -10,8 +10,13 @@ The stuff that cost hours. If you read one page, read this one.
   [SSH setup](02-ssh-setup.md).
 - **RSA "server accepts key" then denied** = modern OpenSSH signs with `rsa-sha2`, old
   Dropbear wants `ssh-rsa`. Add `-o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostKeyAlgorithms=+ssh-rsa`.
-- **DHCP IP changes on reboot.** If the Kindle can reach the internet but you can't reach
-  the Kindle, its WiFi IP changed. `ifconfig wlan0`.
+- **SSH is down after a reboot or long sleep — restart Dropbear, it doesn't auto-start.**
+  This is the usual cause of "can't reach the Kindle", *not* an IP change. Toggle usbnet
+  back on (KUAL → *USBNetLite → Toggle*, `;usbnetwork`, or
+  `usbnetlite.sh toggle_usbnet`). Keeping the HA panel running (`preventScreenSaver`) holds
+  WiFi/SSH up; an idle device drops WiFi within minutes. The DHCP IP is sticky in practice
+  (reserve it on your router) — only if you *still* can't connect after restarting Dropbear
+  is it worth checking `ifconfig wlan0`.
 - The homelab shell was **zsh** → `=`/`===` in remote command strings get mangled. Avoid.
 - **Detached processes die on disconnect.** `setsid`/`nohup` over SSH weren't enough for a
   long-running process — it got killed when the client dropped. Run long things (the panel)
