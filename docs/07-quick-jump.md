@@ -71,8 +71,9 @@ exiting it returns cleanly. Same rule applies to `open_kterm`/`open_homelab` ins
 ## Why not a fancier switcher?
 
 The "proper" way to own the screen without any of this is a real awesome-managed
-window (the `L:A_N:application_…` layer scheme) — see
-[system internals](03-system-internals.md#the-framework-and-how-to-get-out-of-its-way).
+window (the `L:A_N:application_…` layer scheme —
+[kindlemodding.org · awesome window manager](https://kindlemodding.org/kindle-dev/awesome-window-manager/);
+see also [system internals](03-system-internals.md#the-framework-and-how-to-get-out-of-its-way)).
 kterm is *already* such a native app, so the trick is simply to launch it like one
 (foreground) rather than wrapping it in a backgrounded shell. No native rewrite
 needed for the terminal — only the panel would benefit from going full managed-window.
