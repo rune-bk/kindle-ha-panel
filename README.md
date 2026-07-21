@@ -54,15 +54,15 @@ flowchart LR
     subgraph Homelab["Homelab (Docker)"]
         ha["Home Assistant"]
         cal["cal-helper<br/>:8899 calendar"]
-        graph["graph-svc<br/>:8900 matplotlib PNG"]
+        gsvc["graph-svc<br/>:8900 matplotlib PNG"]
     end
     gcal["Google Calendar<br/>(secret iCal URL)"]
 
     panel -- "REST /api (token)" --> ha
     panel -- "GET plain-text" --> cal
-    panel -- "GET graph.png" --> graph
+    panel -- "GET graph.png" --> gsvc
     cal -- "fetch .ics" --> gcal
-    graph -- "REST history + forecast" --> ha
+    gsvc -- "REST history + forecast" --> ha
 ```
 
 ## Read in order

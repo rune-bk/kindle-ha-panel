@@ -9,13 +9,13 @@ back on boot. **Neither touches your existing compose stack.**
 flowchart LR
     subgraph homelab["Homelab (Docker)"]
         cal["cal-helper<br/>:8899"]
-        graph["graph-svc<br/>:8900"]
+        gsvc["graph-svc<br/>:8900"]
         ha["Home Assistant"]
     end
     gcal["Google Calendar<br/>secret .ics URL"] --> cal
-    ha --> graph
+    ha --> gsvc
     kindle["Kindle ha-panel.sh"] -->|"GET /"| cal
-    kindle -->|"GET graph.png"| graph
+    kindle -->|"GET graph.png"| gsvc
 ```
 
 ## cal-helper — Google Calendar without the HA integration
