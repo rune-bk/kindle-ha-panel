@@ -39,6 +39,41 @@ Key facts we learned:
   it permanent). If you truly can't reach the Kindle even after restarting Dropbear —
   and it can still reach the internet — then check the IP with `ifconfig wlan0`.
 
+## Making an `id_dropbear` key (do this once)
+
+Dropbear uses its **own key format** — that's the whole trap below — so the cleanest path
+is to make the key *in* that format with `dropbearkey`. On the Mac, `brew install dropbear`
+gives you `dropbearkey` + `dropbearconvert`.
+
+```sh
+# 1. generate a Dropbear-format private key (RSA is the safe, universally-accepted choice
+#    for the old Dropbear on the Kindle; ed25519 works on recent builds)
+dropbearkey -t rsa -s 4096 -f ~/.ssh/id_dropbear
+
+# 2. print its PUBLIC key line (this is what goes in an authorized_keys file)
+dropbearkey -y -f ~/.ssh/id_dropbear | grep '^ssh-'
+```
+
+Already have an OpenSSH key you'd rather reuse? Convert instead of generating:
+
+```sh
+dropbearconvert openssh dropbear ~/.ssh/id_ed25519 ~/.ssh/id_dropbear   # OpenSSH -> Dropbear
+dropbearconvert dropbear openssh ~/.ssh/id_dropbear ~/.ssh/id_openssh   # Dropbear -> OpenSSH
+```
+
+Now install the **public** half wherever you want that key to log in:
+
+- **Mac → Kindle** (you shell *into* the Kindle): append the public line from step 2 to
+  `/mnt/us/usbnetlite/etc/dropbear/authorized_keys` on the device.
+- **Kindle → homelab** (the Kindle shells *out*): the device already ships a client key at
+  `/mnt/us/usbnetlite/etc/dropbear/id_dropbear`. Print its public half **on the Kindle** with
+  `dropbearkey -y -f /mnt/us/usbnetlite/etc/dropbear/id_dropbear` (or KOReader's
+  `dropbearconvert`) and add that line to the homelab's `~/.ssh/authorized_keys`. Or generate
+  a fresh one there the same way.
+
+> `chmod 600` your private keys. Never commit or share the private half — only the
+> `ssh-…` public line is safe to paste around.
+
 ## Client: dbclient (shell *out* to your homelab)
 
 KOReader bundles **`dbclient`** (Dropbear's SSH client) at `/mnt/us/koreader/dbclient`,
