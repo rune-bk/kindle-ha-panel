@@ -11,6 +11,10 @@ internals, and how we built the panel** — including all the quirks that cost h
 (the `fbink` image gotcha, `dbclient` vs `ssh`, busybox arithmetic, framework-pause for
 touch, the crash that froze the device, RTC-wake sleep, and more).
 
+It doubles as a general **Kindle-hacking primer** — the [ecosystem overview](docs/00-ecosystem.md)
+(KUAL, MRPI, hotfix, KOReader, the DRM reality, OTA persistence) and the [SSH guide](docs/02-ssh-setup.md)
+stand on their own, whether or not you ever build the panel.
+
 > ℹ️ **This is a generic, non-functional template.** The only live integration is
 > **weather (yr/met.no)**; the light/sensor tiles are **placeholder examples** — swap the
 > entity IDs in [`ha-panel.sh`](scripts/kindle/ha-panel.sh)'s CONFIG block for your own.
@@ -69,6 +73,7 @@ flowchart LR
 
 | # | Guide | What's in it |
 |---|-------|--------------|
+| 0 | [Ecosystem primer](docs/00-ecosystem.md) | **Start here** — KUAL/MRPI/hotfix/KOReader glossary, how it fits, DRM reality, OTA persistence |
 | 1 | [Jailbreak](docs/01-jailbreak.md) | Getting root: hotfix, KUAL, scriptlets |
 | 2 | [SSH client & server](docs/02-ssh-setup.md) | usbnetlite, dropbear, the `dbclient` vs `ssh` key trap |
 | 3 | [System internals](docs/03-system-internals.md) | lipc, mounts, the framework, fbink, input devices |
