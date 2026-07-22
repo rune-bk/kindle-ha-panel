@@ -46,6 +46,26 @@ stand on their own, whether or not you ever build the panel.
      ▲ everything but WEATHER is a placeholder — bring your own entities
 ```
 
+## Why not just point the Kindle browser at Home Assistant?
+
+Because that's the trap everyone hits. The Kindle's "experimental" browser is a **~2009-era
+WebKit** with tiny RAM/GPU: **no websockets, no CSS grid, no CORS**, and nowhere near enough
+horsepower for the modern Lovelace UI. You get JS slowness, half-rendered dashboards, and
+eventual breakdown. It's a dead end for anything interactive.
+
+The community has three real ways to do it — this repo is the third:
+
+| Approach | How | Interactive? | Trade-off |
+|----------|-----|:---:|-----------|
+| **Experimental browser → Lovelace** | aim the Kindle browser at HA | ⚠️ in theory | **the failure mode above** — old WebKit, no websockets, JS grinds to a halt |
+| **PNG/screenshot server** | a server renders the dashboard to an image; Kindle displays + refreshes on a timer | ❌ glance-only | dead simple & low-power, but **no touch control** and interval lag ([petterhj](https://github.com/petterhj/homeassistant-dashboard-server), [kindle_infoscreen](https://github.com/hermannsblum/kindle_infoscreen)) |
+| **This repo — native `fbink` + REST** | shell draws with `fbink`, luajit grabs touch, talks HA REST directly — **no browser at all** | ✅ full touch control | needs a jailbreak + scripting, but it's fast, spot-refreshes single tiles, and actuates devices |
+
+So: if you only want to *glance*, a PNG server is less work. If you want to **tap a tile and
+have a light/lock/thermostat actually respond** on e-ink, you skip the browser entirely and
+draw the UI yourself — which is what this guide is about. (See also
+[KFloorP](https://github.com/viny182/kfloorp/) for a jailbroken-Kindle floorplan take.)
+
 ## Architecture
 
 ```mermaid
