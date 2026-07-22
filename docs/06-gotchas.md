@@ -2,6 +2,23 @@
 
 The stuff that cost hours. If you read one page, read this one.
 
+## Quick reference: symptom → cause → fix
+
+Skim this first; the sections below have the full story.
+
+| Symptom | Likely cause | Fix |
+|---------|-------------|-----|
+| **Device frozen, no touch, LUKK dead** | script died after `killall -STOP awesome`, never resumed | hold power ~30–40s to force-reboot; add a `trap … EXIT` resume so it can't recur ([↓](#the-frozen-device--and-the-tap-it-hijacked)) |
+| **A tap fired the wrong tile / an unintended action** | a hung `curl` froze the loop while the grabber held the screen; a queued tap hit-tested late | timeouts on every curl + health-check bail + drain stale taps ([↓](#the-frozen-device--and-the-tap-it-hijacked)) |
+| **Autorotate + page buttons dead in the reader** | kterm launched backgrounded from a scriptlet (orphaned, never foreground) | `exec` kterm.sh in the **foreground** ([↓](#launch-native-apps-foreground-never-background-from-a-scriptlet)); reboot once to clear the stuck state |
+| **SSH stopped working after reboot/long sleep** | Dropbear doesn't auto-start (it is **not** an IP change) | toggle usbnet back on; keep the panel running to hold WiFi ([↓](#ssh--keys)) |
+| **`ssh -i id_dropbear` = "invalid format"** | Dropbear-format key, OpenSSH can't read it | use `dbclient`, or `dropbearconvert` the key ([↓](#ssh--keys)) |
+| **Blank / tofu weather glyphs** | busybox `ash` can't do `$((16#hex))`; missing NotoSans glyphs | use `$((0x…))`; fall back to ASCII for `−`/`✕` ([↓](#drawing-fbink)) |
+| **Image shows but stretched / rotated 90°** | used `eips -g`, or KOReader's fbink (image support off) | use `/mnt/us/libkh/bin/fbink -g` ([↓](#drawing-fbink)) |
+| **`arithmetic syntax error` mid-render, panel crashes** | a sensor reported `unavailable` into `$(( ))` | wrap arithmetic in an `n0()` numeric-or-zero guard ([↓](#the-frozen-device--and-the-tap-it-hijacked)) |
+| **Search keyboard broke after editing `*_cmds.json`** | malformed JSON on read-only rootfs | restore a backup / reboot; validate JSON off-device ([↓](#rootfs--persistence)) |
+| **Long-running SSH process dies on disconnect** | `setsid`/`nohup` over SSH isn't enough | run it from the device's own kterm, not over SSH ([↓](#ssh--keys)) |
+
 ## SSH / keys
 
 - **`dbclient`, not `ssh`.** A Dropbear-format key (`id_dropbear`) is unreadable by macOS

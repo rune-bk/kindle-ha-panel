@@ -19,7 +19,9 @@ era — the reader is now the *Kindle Plus Platform* app, not the old Java frame
 device may differ — **let the guide above pick your path**, then come back here for what to
 do *after* you have root.
 
-This page is a map of the post-jailbreak pieces and what each one gives you.
+This page is a map of the post-jailbreak pieces and what each one gives you. New to the
+terminology (KUAL, MRPI, hotfix, scriptlets)? Read the [ecosystem primer](00-ecosystem.md)
+first — this page is the concrete *steps*, that one is the *concepts*.
 
 ## The pieces
 
@@ -77,11 +79,10 @@ search keyboard if you malform the JSON).
 
 ## What "jailbroken" actually gets you
 
-- A real **root** shell environment (busybox `ash`).
-- Write access to `/mnt/us` (the "userstore", your USB drive) — survives OTA.
-- `mntroot rw` to (carefully) write the rootfs — wiped by OTA.
-- The ability to install **KUAL extensions**: KOReader, kterm (on-screen terminal),
-  usbnetlite (SSH), MRInstaller, etc.
+Root (busybox `ash`), write access to `/mnt/us` (survives OTA), `mntroot rw` to carefully
+touch the OTA-wiped rootfs, and the ability to install **KUAL extensions**. See the
+[ecosystem primer](00-ecosystem.md#persistence-vs-ota-what-survives) for the full
+userstore-vs-rootfs persistence model.
 
 Install at minimum:
 - **KOReader** — you get `fbink`, `luajit`, fonts, and `dbclient` for free (we lean on all of these).

@@ -102,4 +102,38 @@ Two safety patterns are non-negotiable once you pause the framework and grab inp
 
 See [gotchas](06-gotchas.md) for the full list.
 
+## Powering it permanently (battery health)
+
+A wall/desk panel is tempting to just leave on the charger 24/7 — but a Li-ion cell **held at
+100% and warm degrades noticeably over months**. Options, least to most effort:
+
+- **Kiosk mode + charge occasionally.** The e-ink image costs ~0 power in suspend
+  ([kiosk mode](#kiosk--low-power-dashboard)); a Kindle can hold a suspended dashboard for
+  *days*. Let it run down to ~30–40% and top up now and then instead of trickling at 100%.
+- **Duty-cycle the charger.** A cheap smart plug (ironically, via Home Assistant) that charges
+  only when the battery drops below ~40% and stops at ~80% keeps the cell in its happy band.
+- **Run it battery-less / limited** (advanced, physical mod). The e-ink-panel community wires
+  some devices to run straight off USB with the battery removed or a charge limiter inline.
+  Search MobileRead for your model before trying — it's device-specific and easy to get wrong.
+
+For a *glance* dashboard, kiosk mode alone usually makes the charging question moot.
+
+## Alternatives to pausing the framework
+
+We take the pragmatic route: `killall -STOP awesome` + `EVIOCGRAB`. It works, but two cleaner
+architectures exist if you want to invest:
+
+- **A [KOReader](00-ecosystem.md#koreader--the-drm-reality-important) plugin.** KOReader already
+  owns the screen and input cleanly and has a Lua plugin API — building the dashboard *as a
+  KOReader widget* sidesteps the framework-pause entirely (no STOP, no frozen-device class).
+  You trade shell-scripting for Lua and living inside KOReader's app.
+- **A real awesome-managed window** (the `L:A_N:application_…` layer scheme) — a native GTK app
+  compiled with the [kindle-sdk toolchain](https://kindlemodding.org/kindle-dev/kindle-sdk.html),
+  drawn/handled as a proper window. The "right" way; also the most work. See
+  [quick-jump](07-quick-jump.md#why-not-a-fancier-switcher) and
+  [system internals](03-system-internals.md#the-framework-and-how-to-get-out-of-its-way).
+
+Our shell-and-fbink approach is the fastest to a working panel; reach for these when you want
+robustness over hackability.
+
 Next: [Homelab backend →](05-homelab-services.md)
