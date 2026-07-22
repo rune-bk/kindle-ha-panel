@@ -21,6 +21,16 @@ stand on their own, whether or not you ever build the panel.
 > Nothing here contains real tokens, keys, IPs, or entity/device names. The techniques are
 > the point — bring your own Home Assistant setup.
 
+> 🤖 **How this repo was made.** It documents a *real, working* panel on my own jailbroken
+> Oasis — everything here was actually run and debugged on-device. The write-up itself was
+> **authored with an AI assistant** ([Claude Code](https://claude.com/claude-code)) from those
+> experiments, then the panel's specifics — real entities, tokens, IPs, device/homelab names —
+> were **deliberately stripped and genericized**. So: the *lessons* are battle-tested, but
+> treat the prose and scripts as a **reference to verify against your own device**, not gospel.
+> Firmware differs, details drift, and AI can be confidently wrong — when in doubt, trust
+> [kindlemodding.org](https://kindlemodding.org/) and the [MobileRead forums](https://www.mobileread.com/forums/).
+> No warranty; you jailbreak and wire up controls at your own risk.
+
 ---
 
 ## What it looks like
